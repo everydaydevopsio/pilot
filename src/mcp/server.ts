@@ -1,3 +1,5 @@
+import { VideoJobs } from '../video/jobs.js';
+import { registerVideoTools } from './tools/video.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { createDriver } from '../browser/driver/factory.js';
 import type { BrowserDriver, DriverSession } from '../browser/driver/types.js';
@@ -40,7 +42,8 @@ export type DriverFactory = () => BrowserDriver;
 export function registerAllTools(
   server: McpServer,
   context: BrowserContext,
-  makeDriver: DriverFactory
+  makeDriver: DriverFactory,
+  jobs = new VideoJobs()
 ): void {
   const gated = withCapabilityGate(server, () => context.driver);
   registerBrowserTools(gated, context, makeDriver);
@@ -53,9 +56,13 @@ export function registerAllTools(
   registerFilesTools(gated, context);
   registerPerformanceTools(gated, context);
   registerConnectTools(gated, context, makeDriver);
+  registerVideoTools(gated, context, jobs);
 }
 
-export async function createMcpServer(config: McpConfig): Promise<{
+export async function createMcpServer(
+  config: McpConfig,
+  onContext?: (context: BrowserContext) => void
+): Promise<{
   server: McpServer;
   cleanup: () => Promise<void>;
 }> {
@@ -82,11 +89,14 @@ export async function createMcpServer(config: McpConfig): Promise<{
       context
     );
 
-  registerAllTools(server, context, makeDriver);
+  const jobs = new VideoJobs();
+  onContext?.(context);
+  registerAllTools(server, context, makeDriver, jobs);
 
   return {
     server,
     cleanup: async () => {
+      await jobs.close();
       if (context.driver) {
         await context.driver.destroy();
         context.driver = null;

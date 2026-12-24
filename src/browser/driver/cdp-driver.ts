@@ -1,3 +1,5 @@
+import { captureChromeVideo } from './video.js';
+import type { CaptureTask, RawCapture } from '../../video/types.js';
 import type { Client } from 'chrome-remote-interface';
 import { BrowserManager } from '../browser-manager.js';
 import type { LaunchOptions, SessionInfo, TabInfo } from '../types.js';
@@ -174,6 +176,24 @@ export class CdpDriver implements BrowserDriver {
 
   wait(params: WaitParams) {
     return executeWait(this.client(), this.manager, params);
+  }
+
+  captureVideo(
+    task: CaptureTask,
+    validate: (raw: RawCapture) => Promise<void>
+  ) {
+    const client = this.client();
+    return captureChromeVideo(
+      client,
+      task,
+      (url) =>
+        executeNavigate(client, this.manager, {
+          url,
+          waitUntil: 'domcontentloaded',
+          timeoutMs: 15000
+        }),
+      validate
+    );
   }
 
   screenshot(params: ScreenshotParams) {

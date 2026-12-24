@@ -39,7 +39,15 @@ export const EXPECTED_TOOLS = [
   'browser_downloads',
   'browser_performance',
   'browser_connect',
-  'browser_tabs'
+  'browser_tabs',
+  'video_capture_start',
+  'video_capture_status',
+  'video_capture_stop',
+  'video_capture_cancel',
+  'video_capture_get_manifest',
+  'video_capture_get_frames',
+  'video_capture_get_contact_sheet',
+  'video_capture_delete'
 ] as const;
 
 export type ToolName = (typeof EXPECTED_TOOLS)[number];
