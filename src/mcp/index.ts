@@ -35,6 +35,7 @@ async function run(): Promise<void> {
     console.log(
       '  check             Run Linux browser-launch preflight checks'
     );
+    console.log('  video capture     Capture and process a website video');
     console.log('  (default)         Start the MCP server on stdio');
     console.log('');
     console.log('Options:');
@@ -91,6 +92,12 @@ async function run(): Promise<void> {
       force,
       agent: agent as 'claude' | 'codex' | 'both'
     });
+    return;
+  }
+
+  if (subcommand === 'video') {
+    const { runVideo } = await import('../cli/video.js');
+    await runVideo(args.slice(1), baseConfig);
     return;
   }
 

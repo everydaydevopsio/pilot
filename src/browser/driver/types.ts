@@ -1,3 +1,4 @@
+import type { CaptureTask, RawCapture } from '../../video/types.js';
 import type { ConsoleBuffer } from '../../mcp/console-buffer.js';
 import type { ElementRefMap } from '../inspect/element-ref.js';
 import type { DialogQueue } from '../interaction/dialogs.js';
@@ -70,7 +71,8 @@ export const CAPABILITIES = [
   'uploads',
   'downloads',
   'performanceTrace',
-  'connectExisting'
+  'connectExisting',
+  'videoCapture'
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
@@ -130,6 +132,11 @@ export interface BrowserDriver {
   wait(params: WaitParams): Promise<WaitResult>;
   screenshot(params: ScreenshotParams): Promise<ScreenshotResult>;
   resizeViewport(params: ViewportResizeParams): Promise<ViewportConfig>;
+
+  captureVideo?(
+    task: CaptureTask,
+    validate: (raw: RawCapture) => Promise<void>
+  ): Promise<RawCapture>;
 
   // Inspection
   snapshot(): Promise<SnapshotCommandResult>;
